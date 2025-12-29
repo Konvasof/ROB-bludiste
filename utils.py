@@ -2,6 +2,8 @@ import numpy as np
 import os
 import json
 
+import initialize
+
 class SO3:
     """Reprezentace rotace"""
     def __init__(self, rotation_matrix=None):
@@ -84,3 +86,27 @@ def save_json_data(path, data):
     with open(path, 'w') as f:
         json.dump(data, f, indent=4)
     
+def print_current_position():
+    robot, _ = initialize.init_robot_and_camera() 
+
+    # fk(q) obvykle vrací Transformační matici 4x4
+    current_q = robot.get_q()
+    pose_matrix = robot.fk(current_q)
+    print("VÝSLEDEK FK (Matice 4x4):")
+    print(pose_matrix)
+
+    # Vytáhneme X, Y, Z
+    # V matici 4x4 jsou souřadnice vždy v posledním sloupci (první 3 řádky)
+    # [ R  R  R  X ]
+    # [ R  R  R  Y ]
+    # [ R  R  R  Z ]
+    # [ 0  0  0  1 ]
+    
+    if isinstance(pose_matrix, np.ndarray) and pose_matrix.shape == (4, 4):
+        x = pose_matrix[0, 3]
+        y = pose_matrix[1, 3]
+        z = pose_matrix[2, 3]
+        
+        print(f"\nKopíruj do kódu: KNOWN_MARKER_POS = [{x:.4f}, {y:.4f}, {z:.4f}]")
+    else:
+        print("FK nevrátilo matici, ale asi přímo vektor. Zkontroluj výpis výše.")

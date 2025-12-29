@@ -1,9 +1,9 @@
 import numpy as np
 
-from config import HOOP_OFFSET, Z_HOME, Q_PARK, STICK_HEIGHT, HOVER_HEIGHT
+import config
 
 def first_move(robot):
-    robot.move_to_q(Q_PARK)
+    robot.move_to_q(config.Q_PARK)
     robot.wait_for_motion_stop()
 
 
@@ -63,8 +63,8 @@ def get_nearest_solution(robot, x, y, z, phi):
     min_diff = float('inf') 
 
     for sol in all_solutions:
-        
-        diff_vector = sol - current_q
+
+        diff_vector = np.linalg.norm(sol-current_q)
         total_movement = np.sum(np.abs(diff_vector))
 
         if total_movement < min_diff:
